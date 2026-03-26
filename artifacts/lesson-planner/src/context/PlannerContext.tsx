@@ -23,6 +23,9 @@ export type Category =
   | "Review"
   | "Outdoor Lesson";
 
+export const LEVELS = ["A2-B1", "B1+", "B2-C1"] as const;
+export type Level = (typeof LEVELS)[number];
+
 export const DAY_CATEGORIES: Record<Day, Category[]> = {
   Monday: ["Warmup", "Needs Analysis", "Discussion", "Warm Up Short", "British Culture", "Group Work"],
   Tuesday: ["Intro", "Vocabulary", "Grammar", "Listening", "Pronunciation Short", "Speaking"],
@@ -40,6 +43,7 @@ export const ALL_CATEGORIES: Category[] = [
 
 export interface UploadedImage {
   id: string;
+  level: Level;
   category: Category;
   title: string;
   dataUrl: string;
@@ -47,10 +51,15 @@ export interface UploadedImage {
 
 type DaySelections = Partial<Record<Category, string>>;
 type Selections = Record<Day, DaySelections>;
+type LevelSelections = Record<string, Selections>;
+
+const emptyDaySelections = (): Selections => ({
+  Monday: {}, Tuesday: {}, Wednesday: {}, Thursday: {}, Friday: {},
+});
 
 interface PlannerState {
-  level: string;
-  setLevel: (level: string) => void;
+  level: Level | "";
+  setLevel: (level: Level | "") => void;
   selections: Selections;
   setSelection: (day: Day, category: Category, value: string) => void;
   uploadedImages: UploadedImage[];
@@ -59,19 +68,13 @@ interface PlannerState {
   getImagesForCategory: (category: Category) => UploadedImage[];
 }
 
-const defaultSelections: Selections = {
-  Monday: {},
-  Tuesday: {},
-  Wednesday: {},
-  Thursday: {},
-  Friday: {},
-};
-
 const PlannerContext = createContext<PlannerState | undefined>(undefined);
 
 export function PlannerProvider({ children }: { children: ReactNode }) {
-  const [level, setLevel] = useState<string>("");
-  const [selections, setSelections] = useState<Selections>(defaultSelections);
+  const [level, setLevelState] = useState<Level | "">("");
+
+  const [allSelections, setAllSelections] = useState<LevelSelections>({});
+
   const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>(() => {
     try {
       const stored = localStorage.getItem("lessonPlannerImages");
@@ -87,10 +90,23 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
     } catch {}
   }, [uploadedImages]);
 
+  const setLevel = (newLevel: Level | "") => {
+    setLevelState(newLevel);
+  };
+
+  const selections: Selections = level ? (allSelections[level] ?? emptyDaySelections()) : emptyDaySelections();
+
   const setSelection = (day: Day, category: Category, value: string) => {
-    setSelections((prev) => ({
+    if (!level) return;
+    setAllSelections((prev) => ({
       ...prev,
-      [day]: { ...prev[day], [category]: value },
+      [level]: {
+        ...(prev[level] ?? emptyDaySelections()),
+        [day]: {
+          ...((prev[level] ?? emptyDaySelections())[day] ?? {}),
+          [category]: value,
+        },
+      },
     }));
   };
 
@@ -100,21 +116,27 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
 
   const removeUploadedImage = (id: string) => {
     setUploadedImages((prev) => prev.filter((img) => img.id !== id));
-    setSelections((prev) => {
+    setAllSelections((prev) => {
       const next = { ...prev };
-      (Object.keys(next) as Day[]).forEach((day) => {
-        const daySelections = { ...next[day] };
-        (Object.keys(daySelections) as Category[]).forEach((cat) => {
-          if (daySelections[cat] === id) delete daySelections[cat];
+      Object.keys(next).forEach((lvl) => {
+        const lvlSel = { ...next[lvl] };
+        (Object.keys(lvlSel) as Day[]).forEach((day) => {
+          const daySelections = { ...lvlSel[day] };
+          (Object.keys(daySelections) as Category[]).forEach((cat) => {
+            if (daySelections[cat] === id) delete daySelections[cat];
+          });
+          lvlSel[day] = daySelections;
         });
-        next[day] = daySelections;
+        next[lvl] = lvlSel;
       });
       return next;
     });
   };
 
-  const getImagesForCategory = (category: Category) =>
-    uploadedImages.filter((img) => img.category === category);
+  const getImagesForCategory = (category: Category): UploadedImage[] => {
+    if (!level) return [];
+    return uploadedImages.filter((img) => img.category === category && img.level === level);
+  };
 
   return (
     <PlannerContext.Provider

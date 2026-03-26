@@ -1,10 +1,9 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { usePlanner, Day, DAY_CATEGORIES } from "@/context/PlannerContext";
+import { usePlanner, Day, DAY_CATEGORIES, LEVELS, Level } from "@/context/PlannerContext";
 import { Calendar, Layers, GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const LEVELS = ["A2-B1 (Pre-Intermediate)", "B1+ (Intermediate)", "B2-C1 (Upper Intermediate)"];
 const DAYS: Day[] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
 const DAY_COLORS: Record<Day, string> = {

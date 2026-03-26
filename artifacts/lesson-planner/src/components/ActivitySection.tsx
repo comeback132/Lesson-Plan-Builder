@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { usePlanner, Day, Category } from "@/context/PlannerContext";
+import { usePlanner, Day, Category, LEVELS } from "@/context/PlannerContext";
 import { ImageIcon, X, ZoomIn, Printer } from "lucide-react";
 
 interface ActivitySectionProps {
@@ -9,7 +9,7 @@ interface ActivitySectionProps {
 }
 
 export function ActivitySection({ day, category }: ActivitySectionProps) {
-  const { selections, setSelection, getImagesForCategory } = usePlanner();
+  const { level, selections, setSelection, getImagesForCategory } = usePlanner();
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const currentValue = selections[day]?.[category] ?? "";
@@ -55,7 +55,7 @@ export function ActivitySection({ day, category }: ActivitySectionProps) {
               onChange={(e) => setSelection(day, category, e.target.value)}
             >
               <option value="" disabled hidden>
-                {images.length === 0 ? "No images uploaded yet" : `Select ${category}...`}
+                {!level ? "Select a level in Overview first" : images.length === 0 ? `No images for ${level} yet` : `Select ${category}...`}
               </option>
               {images.map((img) => (
                 <option key={img.id} value={img.id} className="text-foreground">
