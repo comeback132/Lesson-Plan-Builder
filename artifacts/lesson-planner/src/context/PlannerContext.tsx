@@ -78,7 +78,13 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
   const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>(() => {
     try {
       const stored = localStorage.getItem("lessonPlannerImages");
-      return stored ? JSON.parse(stored) : [];
+      if (!stored) return [];
+      const parsed = JSON.parse(stored);
+      return (parsed as any[]).map((img) => {
+        if (Array.isArray(img.pages)) return img as UploadedImage;
+        const dataUrl: string | undefined = (img as any).dataUrl;
+        return { ...img, pages: dataUrl ? [dataUrl] : [] } as UploadedImage;
+      });
     } catch {
       return [];
     }
