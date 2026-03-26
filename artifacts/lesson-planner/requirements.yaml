@@ -1,0 +1,13 @@
+packages:
+  "framer-motion": "For smooth tab transitions, card reveals, and polished micro-interactions"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility to merge tailwind classes safely"
+
+images:
+  - path: "artifacts/lesson-planner/public/images/header-bg.png"
+    description: "A soft, abstract geometric background in warm cream, soft blue, and amber tones. Clean, modern, educational, and professional. Shallow depth of field."
+    aspect_ratio: "21:9"
+
+notes:
+  - "App relies on local state for the lesson planner since no persistent backend API was specified for saving plans."
+  - "Using Framer Motion for premium tab transitions and selection reveals."
