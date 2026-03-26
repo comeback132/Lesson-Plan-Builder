@@ -46,7 +46,7 @@ export interface UploadedImage {
   level: Level;
   category: Category;
   title: string;
-  dataUrl: string;
+  pages: string[];
 }
 
 type DaySelections = Partial<Record<Category, string>>;
